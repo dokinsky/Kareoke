@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heroes & Villains Golf</title>
+    <style>
+        :root {
+            --tier1: #4caf50;
+            --tier2: #2196f3;
+            --tier3: #ff9800;
+            --tier4: #f44336;
+            --bg: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #eeeeee;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 { margin-bottom: 10px; color: #fff; text-transform: uppercase; letter-spacing: 2px; }
+
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button.tab-btn {
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background: #444;
+            color: white;
+            transition: 0.3s;
+        }
+
+        button.tab-btn.active {
+            background: #fff;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+            border-top: 8px solid;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: transform 0.2s;
+        }
+
+        .card:hover { transform: translateY(-5px); }
+
+        .tier-tag {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+
+        .card.t1 { border-color: var(--tier1); }
+        .card.t2 { border-color: var(--tier2); }
+        .card.t3 { border-color: var(--tier3); }
+        .card.t4 { border-color: var(--tier4); }
+
+        .card-title {
+            font-size: 1.4rem;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .card-effect {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .use-btn {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .use-btn.used {
+            background: #444;
+            color: #888;
+            text-decoration: line-through;
+            cursor: not-allowed;
+        }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <h1>Heroes & Villains Golf</h1>
+    
+    <div class="controls">
+        <button class="tab-btn active" onclick="showDeck('hero')">Hero Powers</button>
+        <button class="tab-btn" onclick="showDeck('evil')">Evil Powers</button>
+    </div>
+
+    <div id="hero-deck" class="card-grid"></div>
+    <div id="evil-deck" class="card-grid hidden"></div>
+
+    <script>
+        const heroPowers = [
+            { t: 1, n: "Safety Net", e: "One mulligan per round, but only on a putt." },
+            { t: 1, n: "Recovery Gear", e: "Once per round, take a free mulligan on a chip if you missed the GIR." },
+            { t: 1, n: "The Nudge", e: "Improve your lie by 6 inches (fairway/rough). No closer to hole." },
+            { t: 1, n: "Polished", e: "Clean and replace ball anytime you like (unlimited)." },
+            { t: 2, n: "Launch Pad", e: "One Driver Mulligan per 9 holes (2 total)." },
+            { t: 2, n: "Putter’s Reach", e: "Your 'Gimme' range is the length of your putter (grip to head)." },
+            { t: 2, n: "Bunker Retreat", e: "Once per hole: Toss ball out of a bunker. MUST be thrown backwards." },
+            { t: 2, n: "The Pedestal", e: "You can tee the ball up anywhere (except on the green)." },
+            { t: 3, n: "Relocation", e: "Move your ball 3 feet in any direction (not into hole/hazard)." },
+            { t: 3, n: "Aquaman", e: "Hit into water? Drop at the entry point with no penalty stroke." },
+            { t: 3, n: "Automatic", e: "Once per round: If you hit GIR, the putt is considered a gimme." },
+            { t: 3, n: "Damage Control", e: "Change your score into a double bogey, once per 9 holes." },
+            { t: 4, n: "Eye in the Sky", e: "If you lose a ball, take a free 'gallery drop' in the rough." },
+            { t: 4, n: "The Singularity", e: "If ball stops within a putter-head of the hole, it counts as 'IN'." },
+            { t: 4, n: "Green Jacket", e: "You cannot 3-putt. Once on the green, the 2nd putt is always 'good'." },
+            { t: 4, n: "Sand Thrower", e: "Underhand toss your ball as a shot in any bunker (forward allowed)." }
+        ];
+
+        const evilPowers = [
+            { t: 1, n: "The Switcheroo", e: "Swap your ball position with an opponent's on the green (once per round)." },
+            { t: 1, n: "Lefty's Curse", e: "Force an opponent to putt with only one hand for an entire green." },
+            { t: 1, n: "Vow of Silence", e: "An opponent cannot speak for one entire hole. +1 stroke if they talk." },
+            { t: 1, n: "The Blackout", e: "An opponent cannot use their Rangefinder/GPS for 3 consecutive holes." },
+            { t: 2, n: "The Saboteur", e: "On an approach shot, change a golfer's club choice by two spots." },
+            { t: 2, n: "The Attraction", e: "Move an opponent's ball from the fairway into the nearest bunker/rough." },
+            { t: 2, n: "The Sprint", e: "Force an opponent to play the next hole at a 'sprinting' pace." },
+            { t: 2, n: "The Re-Do", e: "Give an opponent a 'Gilligan' (Force them to re-hit a great drive)." },
+            { t: 3, n: "Tails You Lose", e: "Force an opponent to re-putt. If they miss the 2nd, it's a +1 penalty." },
+            { t: 3, n: "The Minimalist", e: "An opponent must play the next hole using only 3 clubs of your choice." },
+            { t: 3, n: "The Toll Road", e: "Force an opponent to take a penalty drop even if their ball is in play." },
+            { t: 3, n: "No Bragging", e: "If an opponent brags about a shot, they must re-hit it." },
+            { t: 4, n: "Tax Season", e: "At the turn, turn half of an opponent's pars into bogeys." },
+            { t: 4, n: "Identity Theft", e: "Swap scorecards with any player for one specific hole of your choice." },
+            { t: 4, n: "Double Trouble", e: "Choose one hole. Your opponent's score on that hole is doubled." },
+            { t: 4, n: "The Eraser", e: "Once per round, an opponent's ball is 'deleted.' They re-tee (hitting 3)." }
+        ];
+
+        function renderDeck(deck, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = deck.map((p, i) => `
+                <div class="card t${p.t}">
+                    <div class="tier-tag">TIER ${p.t}</div>
+                    <div class="card-title">${p.n}</div>
+                    <div class="card-effect">${p.e}</div>
+                    <button class="use-btn" onclick="this.classList.toggle('used')">Toggle Used</button>
+                </div>
+            `).join('');
+        }
+
+        function showDeck(type) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            if (type === 'hero') {
+                document.getElementById('hero-deck').classList.remove('hidden');
+                document.getElementById('evil-deck').classList.add('hidden');
+                document.querySelector('button[onclick*="hero"]').classList.add('active');
+            } else {
+                document.getElementById('hero-deck').classList.add('hidden');
+                document.getElementById('evil-deck').classList.remove('hidden');
+                document.querySelector('button[onclick*="evil"]').classList.add('active');
+            }
+        }
+
+        renderDeck(heroPowers, 'hero-deck');
+        renderDeck(evilPowers, 'evil-deck');
+    </script>
+</body>
+</html>
