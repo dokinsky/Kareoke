@@ -1,0 +1,37 @@
+
+body { font-family: sans-serif; line-height: 1.6; max-width: 900px; margin: 20px auto; padding: 20px; background-color: #f4f4f9; color: #333; }
+
+.recipe-nav { text-align: center; margin-bottom: 20px; }
+.recipe-nav button { 
+    padding: 10px 15px; 
+    margin: 5px; 
+    cursor: pointer; 
+    background: #e0e0e0; 
+    border: none; /* This may be the culprit */
+    border-left: 5px solid transparent; /* Set a transparent base border */
+    border-radius: 4px; 
+}.recipe-nav button.active { background: #34495e; color: white; }
+
+.recipe-card { background: white; padding: 30px; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+h1 { text-align: center; color: #2c3e50; }
+h2 { color: #2c3e50; border-bottom: 2px solid #34495e; padding-bottom: 8px; }
+h3 { color: #34495e; margin-top: 20px; }
+
+.prep-sections { display: flex; gap: 40px; margin-bottom: 20px; flex-wrap: wrap; }
+.section-block { flex: 1; min-width: 250px; }
+
+ul, ol { padding-left: 20px; margin-bottom: 20px; }
+li { margin-bottom: 6px; }
+
+.nutrition-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fafafa; }
+.nutrition-table th, .nutrition-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+.nutrition-table th { background-color: #34495e; color: white; }
+.nutrition-table tr:nth-child(even) { background-color: #f2f2f2; }
+
+.pagination { margin-top: 20px; display: flex; justify-content: space-between; }
+.pagination button { padding: 10px 20px; cursor: pointer; }
+.pagination button:disabled { cursor: not-allowed; opacity: 0.5; }
+
+.recipe-nav button.meal-breakfast { border-left-color: #FFD700; }
+.recipe-nav button.meal-lunch { border-left-color: #4CAF50; }
+.recipe-nav button.meal-dinner { border-left-color: #2196F3; }
