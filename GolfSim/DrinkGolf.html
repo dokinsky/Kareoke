@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beer Distance Calculator</title>
+    <style>
+        body {
+            font-family: monospace;
+            background-color: #121212;
+            color: #e0e0e0;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 15px;
+        }
+        h1 { color: #4caf50; text-align: center; font-size: 1.5rem; }
+        .card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .bank-display {
+            font-size: 2.8rem;
+            color: #4caf50;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        select, button {
+            background: #2d2d2d;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 6px;
+            font-family: monospace;
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button {
+            background: #4caf50;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #45a049; }
+        button.danger { background: #3a1c1c; color: #f44336; border: 1px solid #f44336; font-size: 0.8rem; padding: 8px; margin-top: 10px; }
+        button.danger:hover { background: #f44336; color: #fff; }
+        button.undo { background: #ff9800; color: #000; font-size: 0.8rem; padding: 4px 8px; width: auto; margin: 0; }
+        .small-text { font-size: 0.85rem; color: #888; margin-top: 5px; }
+        .preview-badge {
+            background: #253325;
+            color: #4caf50;
+            border: 1px dashed #4caf50;
+            padding: 8px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .log-list {
+            text-align: left;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 10px;
+            border-top: 1px solid #333;
+            padding-top: 10px;
+        }
+        .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #252525;
+            padding: 8px 10px;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>⛳ Beer Golf Drop Bank</h1>
+    
+    <div class="card">
+        <div>Your Total Drop Bank</div>
+        <div class="bank-display" id="totalInches">0.0 inches</div>
+        <div id="containerCount" class="small-text">0 items logged</div>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 1.2rem; color: #fff; margin-top: 0;">Log a Beverage</h2>
+        
+        <select id="presetSelect" onchange="calculatePreview()">
+            <optgroup label="--- Beers & Ciders ---">
+                <option value="michelob">Michelob Ultra (12 oz, 4.2%)</option>
+                <option value="busch">Busch Light (12 oz, 4.1%)</option>
+                <option value="miller">Miller Lite / Coors Light (12 oz, 4.2%)</option>
+                <option value="banquet">Coors Banquet (12 oz, 5.0%)</option>
+                <option value="budheavy">Budweiser (12 oz, 5.0%)</option>
+                <option value="craftipa">Standard Craft IPA (12 oz, 7.0%)</option>
+                <option value="juiceforce12">Voodoo Ranger Juice Force (12 oz, 9.5%)</option>
+                <option value="juiceforcestove" selected>Voodoo Ranger Juice Force Stovepipe (19.2 oz, 9.5%)</option>
+                <option value="imperialstout">High-Gravity Imperial Ale (12 oz, 11.0%)</option>
+            </optgroup>
+            <optgroup label="--- Seltzers & Teas ---">
+                <option value="whiteclaw12">White Claw Standard (12 oz, 5.0%)</option>
+                <option value="whiteclaw19">White Claw Surge / Tallboy (19.2 oz, 8.0%)</option>
+                <option value="stateside12">Stateside Vodka Soda (12 oz, 4.5%)</option>
+                <option value="statesidetall">Stateside Vodka Soda Tallboy (19.2 oz, 4.5%)</option>
+                <option value="twistedtea12">Twisted Tea Normal (12 oz, 5.0%)</option>
+                <option value="twistedteatall">Twisted Tea Normal Tallboy (24 oz, 5.0%)</option>
+                <option value="twistedtealite12">Twisted Tea Lite (12 oz, 4.0%)</option>
+                <option value="twistedtealitetall">Twisted Tea Lite Tallboy (24 oz, 4.0%)</option>
+            </optgroup>
+            <optgroup label="--- Shots (1.5 oz standard pour) ---">
+                <option value="shot40">Standard Shot (40% ABV - Whiskey/Vodka/Tequila)</option>
+                <option value="shot35">Medium Shot (35% ABV - Flavored Spirits)</option>
+                <option value="shot30">Lighter Shot (30% ABV - Liqueurs)</option>
+            </optgroup>
+        </select>
+
+        <div class="preview-badge" id="previewBadge">Value: +21.3 inches</div>
+        
+        <button onclick="logDrink()">+ Earn Drop Inches</button>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 1.2rem; color: #fff; margin-top: 0;">Recent Activity Log</h2>
+        <div id="logList" class="log-list">
+            <div class="small-text" style="text-align: center;">No items logged yet.</div>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 40px;">
+        <button class="danger" onclick="resetBank()">⚠️ Reset Entire Bank & History</button>
+    </div>
+
+<script>
+    const BASELINE_UNITS = 12.0 * 4.2;
+
+    const presets = {
+        busch: { name: "Busch Light", oz: 12, abv: 4.1 },
+        miller: { name: "Miller Lite / Coors Light", oz: 12, abv: 4.2 },
+        banquet: { name: "Coors Banquet", oz: 12, abv: 5.0 },
+        budheavy: { name: "Budweiser", oz: 12, abv: 5.0 },
+        craftipa: { name: "Craft IPA", oz: 12, abv: 7.0 },
+        juiceforce12: { name: "Juice Force (12oz)", oz: 12, abv: 9.5 },
+        juiceforcestove: { name: "Juice Force Stovepipe", oz: 19.2, abv: 9.5 },
+        imperialstout: { name: "Imperial Ale", oz: 12, abv: 11.0 },
+        whiteclaw12: { name: "White Claw (12oz)", oz: 12, abv: 5.0 },
+        whiteclaw19: { name: "White Claw Tallboy (19.2oz)", oz: 19.2, abv: 8.0 },
+        stateside12: { name: "Stateside Vodka Soda (12oz)", oz: 12, abv: 4.5 },
+        statesidetall: { name: "Stateside Vodka Soda Tallboy (19.2oz)", oz: 19.2, abv: 4.5 },
+        twistedtea12: { name: "Twisted Tea (12oz)", oz: 12, abv: 5.0 },
+        twistedteatall: { name: "Twisted Tea Tallboy (24oz)", oz: 24, abv: 5.0 },
+        twistedtealite12: { name: "Twisted Tea Lite (12oz)", oz: 12, abv: 4.0 },
+        twistedtealitetall: { name: "Twisted Tea Lite Tallboy (24oz)", oz: 24, abv: 4.0 },
+        shot40: { name: "Shot (40%)", oz: 1.5, abv: 40.0 },
+        shot35: { name: "Shot (35%)", oz: 1.5, abv: 35.0 },
+        shot30: { name: "Shot (30%)", oz: 1.5, abv: 30.0 }
+    };
+
+    function getLocalData() {
+        let data = localStorage.getItem('beerGolfCleanLogExtended');
+        return data ? JSON.parse(data) : { totalInches: 0, history: [] };
+    }
+
+    function saveLocalData(data) {
+        localStorage.setItem('beerGolfCleanLogExtended', JSON.stringify(data));
+        updateDisplay();
+    }
+
+    function computeInches(oz, abv) {
+        let userUnits = oz * abv;
+        let rawInches = (userUnits / BASELINE_UNITS) * 6.0;
+        return Math.round(rawInches * 10) / 10;
+    }
+
+    function calculatePreview() {
+        const key = document.getElementById('presetSelect').value;
+        const item = presets[key];
+        if (!item) return;
+        const inches = computeInches(item.oz, item.abv);
+        document.getElementById('previewBadge').textContent = `Value: +${inches.toFixed(1)} inches`;
+    }
+
+    function logDrink() {
+        const key = document.getElementById('presetSelect').value;
+        const item = presets[key];
+        if (!item) return;
+
+        let earnedInches = computeInches(item.oz, item.abv);
+        let data = getLocalData();
+        data.totalInches = Math.round((data.totalInches + earnedInches) * 10) / 10;
+        
+        data.history.unshift({
+            id: Date.now(),
+            name: item.name,
+            inches: earnedInches,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+
+        saveLocalData(data);
+    }
+
+    function removeDrink(id) {
+        let data = getLocalData();
+        let index = data.history.findIndex(item => item.id === id);
+        if (index !== -1) {
+            data.totalInches = Math.round((data.totalInches - data.history[index].inches) * 10) / 10;
+            if (data.totalInches < 0) data.totalInches = 0;
+            data.history.splice(index, 1);
+            saveLocalData(data);
+        }
+    }
+
+    function resetBank() {
+        if (confirm('Are you absolutely sure you want to wipe your entire drop bank and history?')) {
+            localStorage.removeItem('beerGolfCleanLogExtended');
+            updateDisplay();
+        }
+    }
+
+    function updateDisplay() {
+        let data = getLocalData();
+        document.getElementById('totalInches').textContent = data.totalInches.toFixed(1) + " inches";
+        document.getElementById('containerCount').textContent = data.history.length + " item(s) logged";
+
+        let logContainer = document.getElementById('logList');
+        logContainer.innerHTML = '';
+
+        if (data.history.length === 0) {
+            logContainer.innerHTML = `<div class="small-text" style="text-align: center;">No items logged yet.</div>`;
+            return;
+        }
+
+        data.history.forEach(item => {
+            let div = document.createElement('div');
+            div.className = 'log-item';
+            div.innerHTML = `
+                <div>
+                    <strong>+${item.inches.toFixed(1)} in</strong> (${item.name})<br>
+                    <span style="color: #777; font-size: 0.75rem;">${item.time}</span>
+                </div>
+                <button class="undo" onclick="removeDrink(${item.id})">Undo</button>
+            `;
+            logContainer.appendChild(div);
+        });
+    }
+
+    window.onload = function() {
+        updateDisplay();
+        calculatePreview();
+    };
+</script>
+
+</body>
+</html>
